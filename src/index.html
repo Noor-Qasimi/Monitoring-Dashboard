@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پایشگر HTTP — داشبورد</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- اعلان سراسری -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ============ نمای ورود / ثبت‌نام ============ -->
+  <section id="auth-view" class="view auth-view" hidden>
+    <div class="card auth-card">
+      <h1 class="brand">پایشگر <span>HTTP</span></h1>
+      <p class="muted">داشبورد پایش دسترس‌پذیری وب‌سایت‌ها</p>
+
+      <div class="tabs" role="tablist">
+        <button id="tab-login" type="button" class="tab active" role="tab">ورود</button>
+        <button id="tab-register" type="button" class="tab" role="tab">ثبت‌نام</button>
+      </div>
+
+      <form id="login-form" novalidate>
+        <label for="login-username">نام کاربری</label>
+        <input id="login-username" type="text" autocomplete="username" maxlength="32" required>
+        <label for="login-password">رمز عبور</label>
+        <input id="login-password" type="password" autocomplete="current-password" maxlength="64" required>
+        <button type="submit" class="btn btn-primary btn-block">ورود</button>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <p id="login-success" class="form-success" role="status" hidden></p>
+      </form>
+
+      <form id="register-form" novalidate hidden>
+        <label for="register-username">نام کاربری</label>
+        <input id="register-username" type="text" autocomplete="username" maxlength="32" required>
+        <small class="hint">۳ تا ۳۲ کاراکتر؛ فقط حروف انگلیسی، اعداد و زیرخط</small>
+        <label for="register-password">رمز عبور</label>
+        <input id="register-password" type="password" autocomplete="new-password" maxlength="64" required>
+        <small class="hint">۸ تا ۶۴ کاراکتر</small>
+        <label for="register-password2">تأیید رمز عبور</label>
+        <input id="register-password2" type="password" autocomplete="new-password" maxlength="64" required>
+        <button type="submit" class="btn btn-primary btn-block">ثبت‌نام</button>
+        <p id="register-error" class="form-error" role="alert" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ نمای داشبورد ============ -->
+  <section id="dashboard-view" class="view" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <h1 class="brand small">پایشگر <span>HTTP</span></h1>
+        <div class="topbar-actions">
+          <span id="current-user" class="muted"></span>
+          <button id="logout-btn" type="button" class="btn btn-ghost">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- افزودن آدرس -->
+      <div class="card">
+        <h2>افزودن آدرس جدید</h2>
+        <form id="add-url-form" class="grid-form" novalidate>
+          <div class="field">
+            <label for="add-url">آدرس وب‌سایت</label>
+            <input id="add-url" type="text" dir="ltr" placeholder="https://example.com" maxlength="2048" required>
+          </div>
+          <div class="field">
+            <label for="add-interval">بازهٔ پایش (ثانیه)</label>
+            <input id="add-interval" type="number" min="30" max="300" step="1" value="30" required>
+          </div>
+          <div class="field">
+            <label for="add-threshold">آستانهٔ خطا</label>
+            <input id="add-threshold" type="number" min="0" max="100" step="1" value="3" required>
+          </div>
+          <div class="field field-action">
+            <button id="add-url-btn" type="submit" class="btn btn-primary">ثبت آدرس</button>
+          </div>
+        </form>
+        <p id="add-url-message" class="form-error" role="alert" hidden></p>
+      </div>
+
+      <!-- نتیجهٔ آخرین ثبت/ویرایش از سرور -->
+      <div id="result-panel" class="card result-panel" role="status" hidden>
+        <div class="card-header">
+          <h2 id="result-title"></h2>
+          <button id="result-close" type="button" class="btn btn-ghost btn-sm">بستن</button>
+        </div>
+        <dl id="result-body" class="result-grid"></dl>
+      </div>
+
+      <!-- فهرست آدرس‌ها -->
+      <div class="card">
+        <div class="card-header">
+          <h2>آدرس‌های من <span id="urls-count" class="muted"></span></h2>
+          <button id="refresh-btn" type="button" class="btn btn-ghost btn-sm">دریافت مجدد فهرست</button>
+        </div>
+        <p id="urls-loading" class="muted center" hidden><span class="spinner"></span> در حال بارگذاری…</p>
+        <p id="urls-error" class="form-error" role="alert" hidden></p>
+        <div class="table-wrapper">
+          <table id="urls-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>آدرس</th>
+                <th>وضعیت</th>
+                <th>بازهٔ پایش (ثانیه)</th>
+                <th>آستانهٔ خطا</th>
+                <th>آخرین بررسی</th>
+                <th>کد وضعیت</th>
+                <th>خطاهای متوالی</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="urls-tbody"></tbody>
+          </table>
+        </div>
+        <p id="urls-empty" class="muted center" hidden>هنوز آدرسی ثبت نکرده‌اید.</p>
+      </div>
+
+      <!-- آمار روزانه و هشدارها -->
+      <div class="card" id="reports-card">
+        <h2>آمار روزانه و هشدارها</h2>
+        <div class="grid-form reports-form">
+          <div class="field">
+            <label for="report-url">آدرس</label>
+            <select id="report-url"></select>
+          </div>
+          <div class="field">
+            <label for="report-date">تاریخ (روز UTC)</label>
+            <input id="report-date" type="date">
+          </div>
+          <div class="field field-action">
+            <button id="stats-btn" type="button" class="btn btn-primary">دریافت آمار</button>
+          </div>
+          <div class="field field-action">
+            <button id="alerts-btn" type="button" class="btn btn-ghost">نمایش هشدارها</button>
+          </div>
+        </div>
+
+        <!-- آمار -->
+        <section class="report-section" aria-live="polite">
+          <h3>آمار روز</h3>
+          <p id="stats-placeholder" class="muted">یک آدرس و تاریخ انتخاب کنید و «دریافت آمار» را بزنید.</p>
+          <p id="stats-loading" class="muted" hidden><span class="spinner"></span> در حال دریافت آمار…</p>
+          <p id="stats-error" class="form-error" role="alert" hidden></p>
+          <p id="stats-empty" class="empty-note" hidden>در این روز هیچ بررسی‌ای انجام نشده است.</p>
+          <div id="stats-result" hidden>
+            <p id="stats-caption" class="muted"></p>
+            <div class="stats-grid">
+              <div class="stat-box"><span class="stat-num" id="stat-total">۰</span><span class="stat-label">کل بررسی‌ها</span></div>
+              <div class="stat-box ok"><span class="stat-num" id="stat-ok">۰</span><span class="stat-label">موفق</span></div>
+              <div class="stat-box bad"><span class="stat-num" id="stat-fail">۰</span><span class="stat-label">ناموفق</span></div>
+            </div>
+            <div class="bar-chart" role="img" id="stats-chart" aria-label="نمودار مقایسهٔ بررسی‌های موفق و ناموفق">
+              <div class="bar-row">
+                <span class="bar-label">موفق</span>
+                <div class="bar-track"><div id="bar-ok" class="bar-fill bar-ok"></div></div>
+                <span id="bar-ok-text" class="bar-value"></span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">ناموفق</span>
+                <div class="bar-track"><div id="bar-fail" class="bar-fill bar-fail"></div></div>
+                <span id="bar-fail-text" class="bar-value"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- هشدارها -->
+        <section class="report-section" aria-live="polite">
+          <h3>هشدارها</h3>
+          <p id="alerts-placeholder" class="muted">برای دیدن هشدارهای یک آدرس، آن را انتخاب و «نمایش هشدارها» را بزنید.</p>
+          <p id="alerts-loading" class="muted" hidden><span class="spinner"></span> در حال دریافت هشدارها…</p>
+          <p id="alerts-error" class="form-error" role="alert" hidden></p>
+          <p id="alerts-empty" class="empty-note" hidden>برای این آدرس هنوز هشداری ثبت نشده است.</p>
+          <ul id="alerts-list" class="alerts-list"></ul>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <!-- ============ مودال ویرایش ============ -->
+  <div id="edit-modal" class="modal-overlay" hidden>
+    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <h2 id="edit-title">ویرایش تنظیمات پایش</h2>
+      <p id="edit-url-label" class="muted url-label" dir="ltr"></p>
+      <form id="edit-form" novalidate>
+        <label for="edit-interval">بازهٔ پایش (ثانیه)</label>
+        <input id="edit-interval" type="number" min="30" max="300" step="1" required>
+        <label for="edit-threshold">آستانهٔ خطا</label>
+        <input id="edit-threshold" type="number" min="0" max="100" step="1" required>
+        <p class="hint">تغییر خود آدرس ممکن نیست؛ تغییر آستانه از بررسی بعدی اثر می‌کند.</p>
+        <p id="edit-error" class="form-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button id="edit-save" type="submit" class="btn btn-primary">ذخیره</button>
+          <button type="button" class="btn btn-ghost" data-close>انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

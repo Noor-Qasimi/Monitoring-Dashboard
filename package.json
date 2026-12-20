@@ -1,0 +1,14 @@
+{
+  "name": "http-monitor-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend dashboard for the HTTP Monitor system (Homework 3) - plain HTML/CSS/JS + Fetch API",
+  "scripts": {
+    "mock": "npx @stoplight/prism-cli mock http-monitor.yaml",
+    "start": "npx @stoplight/prism-cli mock http-monitor.yaml",
+    "test": "node tests/run-tests.js"
+  },
+  "engines": {
+    "node": ">=24.18"
+  }
+}
